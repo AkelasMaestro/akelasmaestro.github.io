@@ -8,13 +8,8 @@ order: 1
 <h2>Welcome!</h2>
 
 <p>
-This is my place to keep all my thoughts and various projects
-organized and shareable. Creation is what makes us human and having an
-audience, even an unseen and anonymous one, helps motivate me to keep
-making things. Poke around, read the
-<a href="{% link about.md %}">about page</a>.
-   If you like something or want to know more, feel free to
-reach out.
+This website is dedicated to my late father. I post things I think are cool and would have liked to share with him. Feel free to poke around; if you like something, you're welcome to email me. Read the
+<a href="{% link about.md %}">about page</a> if you feel so inclined. 
 </p>
 
 <h3>Thought of the Day</h3>
