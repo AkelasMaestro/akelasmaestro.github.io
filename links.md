@@ -37,6 +37,8 @@ These are some websites I've across and like.
 - [Viking History blog](https://www.hurstwic.com/history/text/history.htm){:target="_blank" rel="noopener"}
 - [Minecraft 1.7.3 Beta Wiki](https://lochlainnb.github.io/b1.7.3Wiki/){:target="blank" rel="noopener"}
 - [Missing Dice](https://missingdice.com/){:target="blank" rel="noopener"}
+- [Darwin Awards](https://darwinawards.com/){:target="blank" rel="noopener"}
+- [Free 3MF to STL Converter](https://printnexus.io/tools/3mf-to-stl){:target="blank" rel="noopener"}
 
 
 ### Music
@@ -52,6 +54,7 @@ These are some websites I've across and like.
 
 ### YouTube Channels
 
+- [Speed](https://m.youtube.com/@SpeeedCo/videos){:target="blank" rel="noopener"}
 - [Technology Connections](https://www.youtube.com/@TechnologyConnections){:target="_blank" rel="noopener"}
 - [Practical Engineering](https://www.youtube.com/@PracticalEngineeringChannel){:target="_blank" rel="noopener"}
 - [Our Own Devices](https://www.youtube.com/@OurOwnDevices1){:target="_blank" rel="noopener"}
