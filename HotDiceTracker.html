@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hot Dice Scorekeeper</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --primary-color: #2a4365;
+      --secondary-color: #263d36;
+      --accent-color: #faa916;
+      --text1: #f3eff5;
+      --text2: #f7f2ef;
+      --panel-border: rgba(247, 242, 239, 0.18);
+      --panel-background: rgba(38, 61, 54, 0.72);
+      --highlight-background: rgba(250, 169, 22, 0.14);
+      --muted-background: rgba(38, 61, 54, 0.45);
+      --muted-color: rgba(247, 242, 239, 0.68);
+      --button-text-color: #1f1f1f;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --primary-color: #111318;
+      --secondary-color: #20242c;
+      --accent-color: #80cbc4;
+      --text1: #e8eaed;
+      --text2: #f5f6f7;
+      --panel-border: rgba(232, 234, 237, 0.18);
+      --panel-background: rgba(32, 36, 44, 0.94);
+      --highlight-background: rgba(128, 203, 196, 0.13);
+      --muted-background: rgba(255, 255, 255, 0.055);
+      --muted-color: rgba(232, 234, 237, 0.68);
+      --button-text-color: #101318;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --primary-color: #f3f5f9;
+      --secondary-color: #e0e6ef;
+      --accent-color: #8a4b00;
+      --text1: #253047;
+      --text2: #172033;
+      --panel-border: rgba(37, 48, 71, 0.18);
+      --panel-background: rgba(255, 255, 255, 0.82);
+      --highlight-background: rgba(138, 75, 0, 0.12);
+      --muted-background: rgba(38, 61, 54, 0.06);
+      --muted-color: rgba(37, 48, 71, 0.68);
+      --button-text-color: #ffffff;
+    }
+
+    :root[data-theme="pink"] {
+      color-scheme: light;
+      --primary-color: #f9e3ed;
+      --secondary-color: #ecc4d5;
+      --accent-color: #8e2450;
+      --text1: #49283a;
+      --text2: #321727;
+      --panel-border: rgba(73, 40, 58, 0.18);
+      --panel-background: rgba(255, 255, 255, 0.66);
+      --highlight-background: rgba(142, 36, 80, 0.12);
+      --muted-background: rgba(142, 36, 80, 0.05);
+      --muted-color: rgba(73, 40, 58, 0.68);
+      --button-text-color: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px 14px;
+      background: var(--primary-color);
+      color: var(--text1);
+    }
+
+    main {
+      width: min(100%, 720px);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+
+    p { line-height: 1.5; }
+
+    .muted { color: var(--muted-color); }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 12px;
+    }
+
+    .theme-select { max-width: 100%; }
+
+    .card {
+      margin: 14px 0;
+      padding: 16px;
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      background: var(--panel-background);
+      box-shadow: 0 2px 8px #00000012;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .turn-actions { justify-content: center; }
+
+    .roll-actions { justify-content: center; }
+
+    .reset-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: nowrap;
+      width: 290px;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .reset-actions button {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+      padding: 9px 6px;
+      font-size: clamp(.75rem, 4vw, 1rem);
+      white-space: nowrap;
+    }
+
+    input, select, button {
+      min-height: 44px;
+      border: 1px solid var(--panel-border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font: inherit;
+    }
+
+    input, select {
+      background: var(--muted-background);
+      color: var(--text1);
+    }
+
+    button {
+      background: var(--accent-color);
+      color: var(--button-text-color);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { filter: brightness(.94); }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--text1);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      border-color: var(--panel-border);
+      background: var(--secondary-color);
+      color: var(--text2);
+    }
+
+    #playerName {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .players {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .player {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .player:last-child { border-bottom: 0; }
+    .player.active { font-weight: 700; }
+
+    .remove-player {
+      width: 40px;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .score {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.1rem;
+    }
+
+    .turn-label {
+      margin-left: 6px;
+      color: var(--accent-color);
+      font-size: .85rem;
+    }
+
+    .dice-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+
+    .die-button {
+      min-width: 0;
+      width: 100%;
+      height: 56px;
+      min-height: 56px;
+      padding: 0;
+      font-size: clamp(2rem, 10vw, 2.7rem);
+      line-height: 1;
+    }
+
+    .pending-dice, .scored-dice {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 38px;
+      margin: 8px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pending-dice {
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      margin: 12px 0;
+    }
+
+    .pending-dice > li:not(.die-outline) {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .die-chip {
+      display: inline-grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--muted-background);
+    }
+
+    .selected-die-face {
+      position: relative;
+      top: -7px;
+      left: -1px;
+      display: block;
+      width: 100%;
+      font-size: 3rem;
+      line-height: 1;
+      text-align: center;
+      transform: scale(.99, 1.12);
+      transform-origin: center;
+    }
+
+    .die-outline {
+      border: 2px solid var(--muted-color);
+      background: transparent;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      background: var(--muted-background);
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 1.3rem;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .dice-choice {
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      background: var(--highlight-background);
+    }
+
+    .dice-choice p { margin: 0 0 10px; }
+
+    .roll-history {
+      display: grid;
+      gap: 8px;
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .roll-history li {
+      padding: 10px;
+      border: 1px solid var(--panel-border);
+      border-radius: 9px;
+      background: var(--muted-background);
+    }
+
+    .roll-result {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #status {
+      min-height: 1.5em;
+      margin: 10px 0 0;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 14px 10px; }
+      .card { padding: 13px; }
+      .dice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .player { grid-template-columns: minmax(0, 1fr) auto auto; }
+      .player .score { grid-column: 2; grid-row: 1; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <h1>Hot Dice</h1>
+    <select id="themeSelect" class="theme-select" aria-label="Color theme">
+      <option value="default">Default</option>
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="pink">Pink</option>
+    </select>
+  </header>
+
+  <section class="card" aria-label="Reset controls">
+    <div class="row reset-actions">
+      <button id="clearTurn" type="button" class="secondary">Reset turn</button>
+      <button id="reset" type="button" class="secondary">Reset all scores</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Players">
+    <form id="addPlayerForm" class="row">
+      <input
+        id="playerName"
+        maxlength="40"
+        placeholder="Player name"
+        aria-label="Player name"
+        required
+      >
+      <button type="submit">Add player</button>
+    </form>
+    <ul id="players" class="players" aria-live="polite"></ul>
+    <p id="emptyPlayers" class="muted">Add a player to get started.</p>
+  </section>
+
+  <section class="card" aria-label="Enter roll">
+    <div class="row turn-actions">
+      <button id="bank" type="button" class="secondary">Bank turn</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">Carry-over at risk<strong id="carryOverValue">0</strong></div>
+      <div class="stat">Current turn<strong id="turnValue">0</strong></div>
+    </div>
+
+    <div id="diceChoice" class="dice-choice" hidden>
+      <p id="diceChoiceText"></p>
+      <div class="row">
+        <button id="continueDice" type="button">Continue with remaining dice</button>
+        <button id="startSixDice" type="button" class="secondary">Start with 6 dice</button>
+      </div>
+    </div>
+
+    <div class="row roll-actions">
+      <button id="removeDie" type="button" class="secondary">Remove last die</button>
+      <button id="addRoll" type="button">Add roll to turn</button>
+    </div>
+
+    <ul id="pendingDice" class="pending-dice" aria-label="Selected and remaining dice"></ul>
+
+    <div id="diceButtons" class="dice-grid" role="group" aria-label="Choose a die face">
+      <button class="die-button" type="button" data-face="1" aria-label="Add a die showing 1">⚀</button>
+      <button class="die-button" type="button" data-face="2" aria-label="Add a die showing 2">⚁</button>
+      <button class="die-button" type="button" data-face="3" aria-label="Add a die showing 3">⚂</button>
+      <button class="die-button" type="button" data-face="4" aria-label="Add a die showing 4">⚃</button>
+      <button class="die-button" type="button" data-face="5" aria-label="Add a die showing 5">⚄</button>
+      <button class="die-button" type="button" data-face="6" aria-label="Add a die showing 6">⚅</button>
+    </div>
+
+    <h2>Rolls this turn</h2>
+    <ul id="rollHistory" class="roll-history" aria-live="polite"></ul>
+
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  const players = [];
+  const dieFaces = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+  let activeIndex = 0;
+  let earnedTurnScore = 0;
+  let carryOver = 0;
+  let diceAvailable = 6;
+  let diceChoicePending = false;
+  let turnHasScored = false;
+  let pendingDice = [];
+  let rollHistory = [];
+
+  const playersList = document.getElementById("players");
+  const emptyPlayers = document.getElementById("emptyPlayers");
+  const nameInput = document.getElementById("playerName");
+  const turnValue = document.getElementById("turnValue");
+  const carryOverValue = document.getElementById("carryOverValue");
+  const status = document.getElementById("status");
+  const diceChoice = document.getElementById("diceChoice");
+  const diceChoiceText = document.getElementById("diceChoiceText");
+  const pendingDiceList = document.getElementById("pendingDice");
+  const rollHistoryList = document.getElementById("rollHistory");
+  const faceButtons = [...document.querySelectorAll(".die-button")];
+  const removeDieButton = document.getElementById("removeDie");
+  const addRollButton = document.getElementById("addRoll");
+  const bankButton = document.getElementById("bank");
+  const clearTurnButton = document.getElementById("clearTurn");
+
+  document.getElementById("themeSelect").addEventListener("change", event => {
+    document.documentElement.dataset.theme = event.currentTarget.value;
+  });
+
+  function playFarkleSound() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    const context = new AudioContextClass();
+    const now = context.currentTime;
+    const notes = [
+      { start: 0.00, duration: 0.20, from: 440, to: 370 },
+      { start: 0.24, duration: 0.20, from: 370, to: 311 },
+      { start: 0.48, duration: 0.20, from: 311, to: 261 },
+      { start: 0.74, duration: 0.72, from: 261, to: 147 }
+    ];
+
+    const master = context.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.16, now + 0.03);
+    master.connect(context.destination);
+
+    notes.forEach(note => {
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      const start = now + note.start;
+      const end = start + note.duration;
+
+      oscillator.type = "sawtooth";
+      oscillator.frequency.setValueAtTime(note.from, start);
+      oscillator.frequency.exponentialRampToValueAtTime(note.to, end);
+
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(0.8, start + 0.025);
+      envelope.gain.setValueAtTime(0.8, end - 0.06);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, end);
+
+      oscillator.connect(envelope);
+      envelope.connect(master);
+      oscillator.start(start);
+      oscillator.stop(end + 0.02);
+    });
+
+    context.close().catch(() => {});
+  }
+
+  function scoreDiceSet(dice) {
+    if (
+      dice.length === 6 &&
+      [1, 2, 3, 4, 5, 6].every(number => dice.includes(number))
+    ) {
+      return { points: 4000, breakdown: ["Straight (1 through 6)"] };
+    }
+
+    const counts = Array(7).fill(0);
+    dice.forEach(die => counts[die]++);
+
+    let points = 0;
+    const breakdown = [];
+
+    for (let face = 1; face <= 6; face++) {
+      const count = counts[face];
+
+      if (count >= 3) {
+        if (count === 3) {
+          const value = face === 1 ? 1000 : face * 100;
+          points += value;
+          breakdown.push(`3 × ${dieFaces[face]}: ${value.toLocaleString()}`);
+        } else if (count === 4) {
+          points += 1000;
+          breakdown.push(`4 of a kind (${dieFaces[face]}): 1,000`);
+        } else if (count === 5) {
+          points += 2000;
+          breakdown.push(`5 of a kind (${dieFaces[face]}): 2,000`);
+        } else {
+          points += 3000;
+          breakdown.push(`6 of a kind (${dieFaces[face]}): 3,000`);
+        }
+      } else if (face === 1 && count > 0) {
+        points += count * 100;
+        breakdown.push(`${count} × ${dieFaces[face]}: ${(count * 100).toLocaleString()}`);
+      } else if (face === 5 && count > 0) {
+        points += count * 50;
+        breakdown.push(`${count} × ${dieFaces[face]}: ${(count * 50).toLocaleString()}`);
+      }
+    }
+
+    return { points, breakdown };
+  }
+
+  function scoreRoll(dice) {
+    let best = { points: 0, usedDice: [], breakdown: [] };
+
+    for (let mask = 1; mask < (1 << dice.length); mask++) {
+      const usedDice = dice.filter((_, index) => mask & (1 << index));
+      const result = scoreDiceSet(usedDice);
+
+      if (
+        result.points > best.points ||
+        (result.points === best.points && result.points > 0 && usedDice.length < best.usedDice.length)
+      ) {
+        best = { ...result, usedDice };
+      }
+    }
+
+    return best;
+  }
+
+  function renderSelectedDice() {
+    pendingDiceList.replaceChildren();
+    pendingDice.forEach((face, index) => {
+      const chip = document.createElement("li");
+      chip.className = "die-chip";
+      const faceGlyph = document.createElement("span");
+      faceGlyph.className = "selected-die-face";
+      faceGlyph.textContent = dieFaces[face];
+      chip.appendChild(faceGlyph);
+      chip.setAttribute("aria-label", `Selected die ${index + 1}: ${face}`);
+      pendingDiceList.appendChild(chip);
+    });
+
+    const remaining = diceAvailable - pendingDice.length;
+    for (let index = 0; index < remaining; index++) {
+      const outline = document.createElement("li");
+      outline.className = "die-chip die-outline";
+      outline.setAttribute("aria-hidden", "true");
+      pendingDiceList.appendChild(outline);
+    }
+
+    pendingDiceList.setAttribute(
+      "aria-label",
+      `${pendingDice.length} dice selected, ${remaining} dice left`
+    );
+  }
+
+  function renderRollHistory() {
+    rollHistoryList.replaceChildren();
+    rollHistory.forEach(roll => {
+      const item = document.createElement("li");
+      const result = document.createElement("div");
+      result.className = "roll-result";
+
+      const rolled = document.createElement("span");
+      rolled.textContent = `Rolled: ${roll.dice.map(face => dieFaces[face]).join(" ")}`;
+
+      const points = document.createElement("strong");
+      points.textContent = roll.points === 0 ? "Farkle" : `+${roll.points.toLocaleString()}`;
+
+      result.append(rolled, points);
+      item.appendChild(result);
+
+      if (roll.points > 0) {
+        const scored = document.createElement("p");
+        scored.className = "muted";
+        scored.textContent = `Scored: ${roll.scoredDice.map(face => dieFaces[face]).join(" ")} — ${roll.breakdown.join("; ")}`;
+        item.appendChild(scored);
+        const remaining = document.createElement("p");
+        remaining.className = "muted";
+        remaining.textContent = roll.hotDice
+          ? "All dice scored — hot dice: reset to 6 available."
+          : `${roll.remaining} dice available for the next roll.`;
+        item.appendChild(remaining);
+      }
+
+      rollHistoryList.appendChild(item);
+    });
+  }
+
+  function render() {
+    playersList.replaceChildren();
+    emptyPlayers.hidden = players.length > 0;
+
+    players.forEach((player, index) => {
+      const item = document.createElement("li");
+      item.className = "player" + (index === activeIndex ? " active" : "");
+
+      const name = document.createElement("span");
+      name.textContent = player.name;
+
+      if (index === activeIndex) {
+        const marker = document.createElement("span");
+        marker.className = "turn-label";
+        marker.textContent = "Current";
+        name.appendChild(marker);
+      }
+
+      const score = document.createElement("span");
+      score.className = "score";
+      score.textContent = player.total.toLocaleString();
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "secondary remove-player";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", `Remove ${player.name}`);
+      remove.addEventListener("click", () => {
+        players.splice(index, 1);
+
+        if (players.length === 0) {
+          activeIndex = 0;
+          earnedTurnScore = 0;
+          carryOver = 0;
+          diceAvailable = 6;
+          diceChoicePending = false;
+          turnHasScored = false;
+          pendingDice = [];
+          rollHistory = [];
+        } else if (index < activeIndex) {
+          activeIndex--;
+        } else if (activeIndex >= players.length) {
+          activeIndex = 0;
+        }
+
+        status.textContent = "";
+        render();
+      });
+
+      item.append(name, score, remove);
+      playersList.appendChild(item);
+    });
+
+    renderSelectedDice();
+    renderRollHistory();
+
+    const turnTotal = earnedTurnScore + carryOver;
+    turnValue.textContent = turnTotal.toLocaleString();
+    carryOverValue.textContent = carryOver.toLocaleString();
+
+    diceChoice.hidden = !diceChoicePending;
+    diceChoiceText.textContent = diceChoicePending
+      ? `The previous player banked ${carryOver.toLocaleString()} points. Choose to risk them with the remaining ${diceAvailable} dice or start with all 6 dice.`
+      : "";
+    document.getElementById("continueDice").textContent =
+      `Continue with ${diceAvailable} remaining dice`;
+
+    faceButtons.forEach(button => {
+      button.disabled =
+        players.length === 0 ||
+        diceChoicePending ||
+        pendingDice.length >= diceAvailable;
+    });
+    removeDieButton.disabled = pendingDice.length === 0;
+    addRollButton.disabled =
+      players.length === 0 || diceChoicePending || pendingDice.length === 0;
+    bankButton.disabled =
+      players.length === 0 || diceChoicePending || !turnHasScored;
+    clearTurnButton.disabled = players.length === 0;
+  }
+
+  document.getElementById("addPlayerForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    players.push({ name, total: 0 });
+    if (players.length === 1) activeIndex = 0;
+
+    nameInput.value = "";
+    status.textContent = "";
+    render();
+    nameInput.focus();
+  });
+
+  faceButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      if (pendingDice.length >= diceAvailable || diceChoicePending) return;
+      pendingDice.push(Number(button.dataset.face));
+      status.textContent = "";
+      render();
+    });
+  });
+
+  removeDieButton.addEventListener("click", () => {
+    pendingDice.pop();
+    render();
+  });
+
+  document.getElementById("continueDice").addEventListener("click", () => {
+    diceChoicePending = false;
+    status.textContent = `Continuing with ${diceAvailable} dice and ${carryOver.toLocaleString()} points at risk.`;
+    render();
+    faceButtons[0].focus();
+  });
+
+  document.getElementById("startSixDice").addEventListener("click", () => {
+    diceAvailable = 6;
+    diceChoicePending = false;
+    status.textContent = `Starting with 6 dice and ${carryOver.toLocaleString()} points at risk.`;
+    render();
+    faceButtons[0].focus();
+  });
+
+  addRollButton.addEventListener("click", () => {
+    if (!pendingDice.length || pendingDice.length > diceAvailable) return;
+
+    const rolledDice = [...pendingDice];
+    const result = scoreRoll(rolledDice);
+    pendingDice = [];
+
+    if (result.points === 0) {
+      rollHistory = [];
+      playFarkleSound();
+
+      const farkledPlayer = players[activeIndex].name;
+      earnedTurnScore = 0;
+      carryOver = 0;
+      turnHasScored = false;
+      diceAvailable = 6;
+      diceChoicePending = false;
+      activeIndex = (activeIndex + 1) % players.length;
+      status.textContent =
+        `${farkledPlayer} farkled. Their turn points and carry-over were lost. ${players[activeIndex].name} starts with 6 dice.`;
+    } else {
+      earnedTurnScore += result.points;
+      turnHasScored = true;
+
+      const remaining = diceAvailable - result.usedDice.length;
+      const hotDice = remaining === 0;
+      diceAvailable = hotDice ? 6 : remaining;
+
+      const rollEntry = {
+        dice: rolledDice,
+        scoredDice: result.usedDice,
+        points: result.points,
+        remaining: diceAvailable,
+        breakdown: result.breakdown,
+        hotDice
+      };
+      rollHistory.push(rollEntry);
+      status.textContent = hotDice
+        ? `Added ${result.points.toLocaleString()} points. All dice scored — hot dice reset to 6.`
+        : `Added ${result.points.toLocaleString()} points. ${diceAvailable} dice remain available.`;
+    }
+
+    render();
+    faceButtons[0].focus();
+  });
+
+  bankButton.addEventListener("click", () => {
+    if (!players.length || !turnHasScored) return;
+
+    const banked = earnedTurnScore + carryOver;
+    players[activeIndex].total += banked;
+    const bankingPlayer = players[activeIndex].name;
+    activeIndex = (activeIndex + 1) % players.length;
+    earnedTurnScore = 0;
+    carryOver = banked;
+    turnHasScored = false;
+    diceChoicePending = true;
+    pendingDice = [];
+    rollHistory = [];
+
+    status.textContent =
+      `${bankingPlayer} banked ${banked.toLocaleString()} points. ${players[activeIndex].name} may continue with the remaining dice or start with 6; the points are at risk.`;
+
+    render();
+  });
+
+  clearTurnButton.addEventListener("click", () => {
+    if (!confirm("Reset the current turn? Earned and carried-over points at risk will be discarded.")) return;
+
+    earnedTurnScore = 0;
+    carryOver = 0;
+    diceAvailable = 6;
+    diceChoicePending = false;
+    turnHasScored = false;
+    pendingDice = [];
+    rollHistory = [];
+    status.textContent = "Turn reset. Any carried points at risk were discarded.";
+    render();
+  });
+
+  document.getElementById("reset").addEventListener("click", () => {
+    if (!confirm("Reset every player’s score and clear the current turn?")) return;
+
+    players.forEach(player => player.total = 0);
+    activeIndex = 0;
+    earnedTurnScore = 0;
+    carryOver = 0;
+    diceAvailable = 6;
+    diceChoicePending = false;
+    turnHasScored = false;
+    pendingDice = [];
+    rollHistory = [];
+    status.textContent = "All scores reset.";
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
