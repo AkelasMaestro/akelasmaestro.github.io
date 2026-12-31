@@ -5,6 +5,8 @@ categories: daily-thought
 date: 2026-04-18
 share: true
 ---
+2026-12-31. Happy new years! Over the break, my little sister taught me a dice called Hot Dice. I made a web app to make it easier to track the rolls. Check it out under the utilities section at the bottom of the page.
+
 2026-11-19. I just finished a webapp to help my gaming group! Check it out in the Utilities section at the bottom of the home page. I used Github Copilot to handle the coding. I have mixed feelings about LLMs handling creative works, and I definitely don't use it for my writing, but for coding projects where I don't care to know all the minutia, LLMs help take out a lot of the frustration. Here's to hoping the spinner will help my group.
 
 2026-11-10. Game Weekend is upon us once more! I'm looking forward to a weekend of good times with good friends. Just means I am rushing to get my work done before the trip.
